@@ -29,10 +29,6 @@
 // Define current log level
 #define CURRENT_LOG_LEVEL   LOG_LEVEL_DEBUG
 
-// Define path separator for different platforms
-// For Windows, use '\\', for Unix/Linux, use '/'
-#define PATH_SEPARATOR      '\\'
-
 // Define log levels
 typedef enum{
     LOG_LEVEL_DEBUG,
@@ -53,8 +49,22 @@ typedef enum{
 
 #define LOG_COLOUR_RESET           "\x1B[0m" 
 
-// Define macro to get file name from path
-#define GET_FILE_NAME(path) strrchr(path, PATH_SEPARATOR)?strrchr(path, PATH_SEPARATOR)+1:path
+static inline const char *rtt_log_get_file_name(const char *path)
+{
+    const char *forward_separator = strrchr(path, '/');
+    const char *backward_separator = strrchr(path, '\\');
+    const char *separator = forward_separator;
+
+    if (backward_separator != NULL &&
+        (separator == NULL || backward_separator > separator))
+    {
+        separator = backward_separator;
+    }
+
+    return (separator != NULL) ? separator + 1 : path;
+}
+
+#define GET_FILE_NAME(path) rtt_log_get_file_name(path)
 
 // Define log macros for debug levels with color CYAN
 #define LOG_DEBUG(format, ...)                                                                                              \
